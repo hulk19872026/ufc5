@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UFC FIGHT TRACKER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,700;1,900&family=Barlow:wght@300;400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   TOKENS — 4 colours only
+══════════════════════════════════════════ */
+:root {
+  --black:  #000000;
+  --black2: #0a0a0a;
+  --black3: #111111;
+  --black4: #1a1a1a;
+  --black5: #222222;
+  --white:  #ffffff;
+  --white2: #e8e8e8;
+  --white3: #aaaaaa;
+  --white4: #555555;
+  --red:    #e8000d;
+  --red2:   #b5000a;
+  --red3:   #2a0002;
+  --blue:   #0066ff;
+  --blue2:  #004fd4;
+  --blue3:  #001a4d;
+
+  --head: 'Barlow Condensed', sans-serif;
+  --body: 'Barlow', sans-serif;
+  --mono: 'Oswald', sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--black); color: var(--white); font-family: var(--body); scroll-behavior: smooth; }
+body { max-width: 1080px; margin: 0 auto; }
+
+/* ══════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════ */
+.topbar {
+  background: var(--black2);
+  border-bottom: 3px solid var(--red);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 200;
+}
+.tb-logo {
+  font-family: var(--head); font-weight: 900; font-size: 22px;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--white);
+}
+.tb-logo span { color: var(--red); }
+.tb-nav { display: flex; gap: 0; }
+.tb-nav a {
+  font-family: var(--head); font-weight: 700; font-size: 12px;
+  letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+  color: var(--white3); padding: 0 18px; height: 52px;
+  display: flex; align-items: center; border-right: 1px solid var(--black4);
+  transition: color .15s, background .15s;
+}
+.tb-nav a:hover { color: var(--white); background: var(--black4); }
+.tb-nav a.active { color: var(--red); border-bottom: 3px solid var(--red); margin-bottom: -3px; }
+.tb-right { display: flex; gap: 8px; align-items: center; }
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.live-text { font-family: var(--head); font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--red); text-transform: uppercase; }
+
+/* ══════════════════════════════════════════
+   HERO BANNER
+══════════════════════════════════════════ */
+.hero {
+  background: var(--black);
+  border-bottom: 1px solid var(--black5);
+  padding: 48px 24px 40px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 40%; height: 100%;
+  background: linear-gradient(135deg, transparent 0%, var(--blue3) 100%);
+  opacity: .4;
+}
+.hero::after {
+  content: 'UFC';
+  position: absolute; right: -20px; top: -30px;
+  font-family: var(--head); font-weight: 900; font-size: 260px;
+  color: var(--white); opacity: .015; line-height: 1;
+  pointer-events: none; user-select: none;
+}
+.hero-label {
+  font-family: var(--head); font-weight: 700; font-size: 11px;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--red);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+}
+.hero-label::after { content: ''; flex: 1; height: 1px; background: var(--red); opacity: .3; max-width: 160px; }
+.hero-title {
+  font-family: var(--head); font-weight: 900; font-size: clamp(42px, 7vw, 80px);
+  line-height: .95; text-transform: uppercase; letter-spacing: -1px; color: var(--white);
+  margin-bottom: 18px;
+}
+.hero-title em { color: var(--red); font-style: normal; }
+.hero-meta { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+.hmeta {
+  font-family: var(--head); font-size: 13px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase; color: var(--white3);
+}
+.hmeta b { color: var(--white); }
+.hpipe { width: 1px; height: 16px; background: var(--black5); }
+
+/* ══════════════════════════════════════════
+   EVENT TABS
+══════════════════════════════════════════ */
+.event-tabs {
+  display: flex; background: var(--black2);
+  border-bottom: 1px solid var(--black5); padding: 0 24px; gap: 0;
+}
+.etab {
+  font-family: var(--head); font-weight: 700; font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+  padding: 16px 24px 14px; cursor: pointer;
+  border-bottom: 3px solid transparent; transition: all .2s;
+  user-select: none;
+}
+.etab:hover { color: var(--white2); }
+.etab.active { color: var(--white); border-bottom-color: var(--blue); }
+.etab .edate { font-size: 10px; color: var(--white4); display: block; margin-top: 2px; letter-spacing: 1px; }
+.etab.active .edate { color: var(--blue); }
+
+/* ══════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════ */
+.main { padding: 0 24px 80px; }
+
+/* event panel */
+.event-panel { display: none; padding-top: 32px; }
+.event-panel.active { display: block; }
+
+/* ══════════════════════════════════════════
+   SECTION HEADERS
+══════════════════════════════════════════ */
+.section-label {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+}
+.sl-tag {
+  font-family: var(--head); font-weight: 900; font-size: 10px;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 5px 12px; border: 1px solid; border-radius: 2px;
+}
+.sl-tag.main-tag { color: var(--red); border-color: var(--red); background: var(--red3); }
+.sl-tag.prelim-tag { color: var(--blue); border-color: var(--blue); background: var(--blue3); }
+.sl-tag.title-tag { color: var(--white); border-color: var(--white); background: var(--black4); }
+.sl-line { flex: 1; height: 1px; background: var(--black5); }
+.sl-text {
+  font-family: var(--head); font-weight: 300; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+}
+
+/* ══════════════════════════════════════════
+   FIGHT CARD
+══════════════════════════════════════════ */
+.fight-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 40px; }
+
+.fight-row {
+  background: var(--black3);
+  border-left: 3px solid var(--black5);
+  position: relative; overflow: hidden;
+  transition: border-color .2s, background .2s;
+}
+.fight-row:hover { background: var(--black4); }
+.fight-row.is-main { border-left-color: var(--red); }
+.fight-row.is-title { border-left-color: var(--blue); }
+.fight-row.is-prelim { border-left-color: var(--black5); }
+
+.fight-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px 6px; border-bottom: 1px solid var(--black5);
+}
+.fh-type {
+  font-family: var(--head); font-weight: 700; font-size: 10px;
+  letter-spacing: 3px; text-transform: uppercase;
+}
+.fh-type.main-type { color: var(--red); }
+.fh-type.title-type { color: var(--blue); }
+.fh-type.card-type { color: var(--white4); }
+.fh-division {
+  font-family: var(--head); font-weight: 600; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+}
+
+/* matchup grid */
+.matchup {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  align-items: stretch;
+}
+.f-side {
+  padding: 16px 20px;
+}
+.f-side.right { text-align: right; }
+
+.f-country { font-size: 20px; display: block; margin-bottom: 4px; }
+.f-name {
+  font-family: var(--head); font-weight: 900; font-size: 22px;
+  line-height: 1; text-transform: uppercase; letter-spacing: -.5px;
+}
+.f-nick {
+  font-family: var(--body); font-size: 11px; color: var(--white4);
+  margin-top: 2px; font-style: italic;
+}
+.f-record {
+  font-family: var(--mono); font-size: 18px; font-weight: 500;
+  margin-top: 8px; color: var(--white2); letter-spacing: 1px;
+}
+.f-record.w-rec { color: var(--white); }
+.f-rank {
+  font-family: var(--head); font-size: 11px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--white4);
+  margin-top: 2px;
+}
+
+/* stat pills row */
+.f-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.f-stats.right-stats { justify-content: flex-end; }
+.fsp {
+  font-family: var(--head); font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px;
+  border: 1px solid; border-radius: 2px;
+}
+.fsp-ko  { color: var(--red);   border-color: var(--red2);  background: var(--red3); }
+.fsp-sub { color: var(--blue);  border-color: var(--blue2); background: var(--blue3); }
+.fsp-dec { color: var(--white3);border-color: var(--black5);background: var(--black5); }
+.fsp-str { color: var(--white3);border-color: var(--black5);background: var(--black5); }
+
+/* streak dots */
+.streak { display: flex; gap: 4px; margin-top: 8px; }
+.streak.right-streak { justify-content: flex-end; }
+.s-dot { width: 8px; height: 8px; border-radius: 50%; }
+.s-w { background: var(--white); }
+.s-l { background: var(--red); }
+
+/* power bar */
+.power-wrap { margin-top: 10px; }
+.power-wrap.right-power { display: flex; flex-direction: column; align-items: flex-end; }
+.pw-label {
+  font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4); margin-bottom: 5px;
+}
+.pw-bar-row { display: flex; align-items: center; gap: 8px; }
+.pw-bar-row.right-bar { flex-direction: row-reverse; }
+.pw-bar { width: 90px; height: 4px; background: var(--black5); border-radius: 0; position: relative; }
+.pw-fill { position: absolute; top: 0; height: 100%; border-radius: 0; left: 0; }
+.pw-fill.right-fill { left: auto; right: 0; }
+.pw-fill.p-low  { background: var(--blue); }
+.pw-fill.p-mid  { background: var(--white3); }
+.pw-fill.p-high { background: var(--white); }
+.pw-fill.p-max  { background: var(--red); }
+.pw-num {
+  font-family: var(--head); font-weight: 900; font-size: 13px;
+  color: var(--white); min-width: 28px;
+}
+
+/* notable wins */
+.f-wins { margin-top: 10px; }
+.win-row {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--white4); padding: 3px 0;
+  border-bottom: 1px solid var(--black5);
+}
+.win-row:last-child { border-bottom: none; }
+.win-row.right-win { flex-direction: row-reverse; justify-content: flex-start; }
+.win-method {
+  font-family: var(--head); font-weight: 700; font-size: 9px;
+  padding: 1px 6px; letter-spacing: 1px; text-transform: uppercase; border-radius: 2px;
+}
+.wm-ko  { background: var(--red);   color: var(--white); }
+.wm-sub { background: var(--blue);  color: var(--white); }
+.wm-dec { background: var(--black5);color: var(--white2); }
+
+/* VS center */
+.vs-center {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--black);
+  border-left: 1px solid var(--black5);
+  border-right: 1px solid var(--black5);
+  padding: 12px 0; gap: 6px;
+}
+.vs-txt {
+  font-family: var(--head); font-weight: 900; font-size: 20px;
+  color: var(--white4); letter-spacing: 2px;
+}
+.vs-wt {
+  font-family: var(--head); font-weight: 700; font-size: 11px;
+  letter-spacing: 1px; color: var(--white4);
+}
+.vs-rounds {
+  font-family: var(--head); font-size: 9px; font-weight: 600;
+  color: var(--white4); letter-spacing: 1px; text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════════
+   PREDICTION STRIP
+══════════════════════════════════════════ */
+.pred-strip {
+  background: var(--black2);
+  border-top: 1px solid var(--black5);
+  padding: 14px 20px;
+  display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: 20px;
+}
+.pred-icon {
+  font-family: var(--head); font-weight: 900; font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--white4);
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+.pred-content {}
+.pred-pick {
+  font-family: var(--head); font-weight: 800; font-size: 18px;
+  text-transform: uppercase; letter-spacing: -.3px; line-height: 1;
+  color: var(--white); margin-bottom: 6px;
+}
+.pred-pick span { color: var(--red); }
+.pred-body {
+  font-size: 12px; color: var(--white4); line-height: 1.7; max-width: 680px;
+}
+.pred-conf {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  min-width: 60px;
+}
+.conf-pct {
+  font-family: var(--head); font-weight: 900; font-size: 28px;
+  color: var(--white); line-height: 1;
+}
+.conf-pct span { font-size: 14px; color: var(--white4); }
+.conf-bar-v {
+  width: 3px; height: 50px; background: var(--black5);
+  position: relative;
+}
+.conf-fill-v {
+  position: absolute; bottom: 0; left: 0; width: 100%; background: var(--red);
+  transition: height .5s;
+}
+
+/* ══════════════════════════════════════════
+   RESULT STRIP
+══════════════════════════════════════════ */
+.result-strip {
+  background: var(--black2);
+  border-top: 1px solid var(--black5);
+  padding: 9px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.rs-label {
+  font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--white4);
+}
+.rs-pending {
+  font-family: var(--head); font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--black5);
+}
+.rs-winner {
+  font-family: var(--head); font-weight: 900; font-size: 15px;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--white);
+}
+.rs-method {
+  font-family: var(--head); font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; color: var(--white4); text-transform: uppercase;
+}
+.rs-correct {
+  margin-left: auto; font-family: var(--head); font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; padding: 3px 12px; border: 1px solid;
+}
+.rs-correct.correct { color: var(--white); border-color: var(--white); }
+.rs-correct.wrong   { color: var(--red);   border-color: var(--red); }
+.rs-correct.pending { color: var(--black4); border-color: var(--black5); }
+
+/* ══════════════════════════════════════════
+   PRELIM TABLE
+══════════════════════════════════════════ */
+.prelim-table { width: 100%; border-collapse: collapse; margin: 16px 0 40px; }
+.prelim-table th {
+  background: var(--black2);
+  font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid var(--black5);
+}
+.prelim-table td {
+  padding: 12px 14px; border-bottom: 1px solid var(--black5);
+  font-size: 12px; color: var(--white3); vertical-align: middle;
+}
+.prelim-table tr { background: var(--black3); transition: background .15s; }
+.prelim-table tr:nth-child(even) { background: var(--black2); }
+.prelim-table tr:hover td { background: var(--black4); }
+.pt-name { font-family: var(--head); font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--white); display: block; }
+.pt-rec  { font-family: var(--mono); font-size: 12px; color: var(--white4); font-weight: 400; }
+.pt-pick { font-family: var(--head); font-weight: 700; font-size: 13px; text-transform: uppercase; color: var(--blue); }
+.ko-num  { color: var(--red); font-weight: 700; }
+.sub-num { color: var(--blue); font-weight: 700; }
+.str-num { color: var(--white); font-weight: 700; font-family: var(--head); font-size: 14px; }
+.pw-chip {
+  font-family: var(--head); font-weight: 900; font-size: 14px;
+  display: inline-block; padding: 2px 10px; border: 1px solid;
+}
+.pw-chip.red-chip   { color: var(--red);   border-color: var(--red);   background: var(--red3); }
+.pw-chip.blue-chip  { color: var(--blue);  border-color: var(--blue);  background: var(--blue3); }
+.pw-chip.white-chip { color: var(--white); border-color: var(--black5);background: var(--black5); }
+.style-tag {
+  display: inline-block; font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px;
+  border: 1px solid var(--black5); color: var(--white4); margin: 2px 2px 2px 0;
+}
+
+/* ══════════════════════════════════════════
+   SCORECARD
+══════════════════════════════════════════ */
+.scorecard {
+  background: var(--black);
+  border: 1px solid var(--black5);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  margin: 24px 0 40px; overflow: hidden;
+}
+.sc-cell {
+  padding: 20px 16px; text-align: center;
+  border-right: 1px solid var(--black5);
+}
+.sc-cell:last-child { border-right: none; }
+.sc-num {
+  font-family: var(--head); font-weight: 900; font-size: 42px;
+  line-height: 1; display: block;
+}
+.sc-label {
+  font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+  margin-top: 6px; display: block;
+}
+
+/* ══════════════════════════════════════════
+   RESULTS TABLE (main events)
+══════════════════════════════════════════ */
+.results-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.results-table th {
+  background: var(--black);
+  font-family: var(--head); font-size: 9px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--white4);
+  padding: 10px 14px; text-align: left;
+  border-bottom: 2px solid var(--black5);
+}
+.results-table td {
+  padding: 12px 14px; border-bottom: 1px solid var(--black5);
+  vertical-align: middle;
+}
+.results-table tr { background: var(--black3); }
+.results-table tr:nth-child(even) { background: var(--black2); }
+.results-table tr:hover td { background: var(--black4); }
+.results-table .main-row td { border-left: 2px solid var(--red); }
+
+/* ══════════════════════════════════════════
+   CALLOUT BLOCKS
+══════════════════════════════════════════ */
+.callout {
+  border-left: 3px solid; padding: 14px 18px; margin: 20px 0;
+  background: var(--black3);
+}
+.callout.red-call  { border-color: var(--red); }
+.callout.blue-call { border-color: var(--blue); }
+.callout.white-call{ border-color: var(--white); }
+.call-title {
+  font-family: var(--head); font-size: 10px; font-weight: 900;
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px;
+}
+.callout.red-call  .call-title { color: var(--red); }
+.callout.blue-call .call-title { color: var(--blue); }
+.callout.white-call .call-title { color: var(--white); }
+.call-body { font-size: 12px; color: var(--white4); line-height: 1.8; }
+.call-body strong { color: var(--white); }
+
+/* ══════════════════════════════════════════
+   POWER SCALE TABLE
+══════════════════════════════════════════ */
+.scale-wrap { margin: 20px 0 40px; }
+.scale-row {
+  display: grid; grid-template-columns: 90px 120px 1fr 200px;
+  align-items: center; gap: 16px; padding: 12px 0;
+  border-bottom: 1px solid var(--black5);
+}
+.scale-row:first-child { border-top: 1px solid var(--black5); }
+.scale-rating { font-family: var(--head); font-weight: 900; font-size: 20px; }
+.scale-bar { height: 5px; background: var(--black5); border-radius: 0; overflow: hidden; }
+.scale-bar-fill { height: 100%; }
+.scale-level { font-family: var(--head); font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--white3); }
+.scale-desc { font-size: 11px; color: var(--white4); line-height: 1.6; }
+.scale-eg { font-family: var(--head); font-size: 11px; color: var(--white4); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ══════════════════════════════════════════
+   UPCOMING EVENTS
+══════════════════════════════════════════ */
+.upcoming-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
+  gap: 2px; margin: 20px 0 40px;
+}
+.upcoming-card {
+  background: var(--black3);
+  padding: 18px 20px;
+  border-top: 2px solid var(--black5);
+  transition: border-color .2s, background .2s;
+}
+.upcoming-card:hover { background: var(--black4); border-top-color: var(--red); }
+.uc-date { font-family: var(--head); font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--red); margin-bottom: 6px; }
+.uc-name { font-family: var(--head); font-weight: 900; font-size: 16px; text-transform: uppercase; letter-spacing: -.3px; color: var(--white); line-height: 1.1; margin-bottom: 6px; }
+.uc-meta { font-size: 11px; color: var(--white4); }
+.uc-badge {
+  display: inline-block; margin-top: 8px;
+  font-family: var(--head); font-size: 9px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; padding: 3px 10px; border: 1px solid;
+}
+.uc-badge.title-badge { color: var(--blue); border-color: var(--blue); background: var(--blue3); }
+.uc-badge.reg-badge   { color: var(--white4); border-color: var(--black5); }
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+.site-footer {
+  background: var(--black2);
+  border-top: 3px solid var(--black5);
+  padding: 24px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.foot-logo { font-family: var(--head); font-weight: 900; font-size: 16px; letter-spacing: 4px; text-transform: uppercase; color: var(--white); }
+.foot-logo span { color: var(--red); }
+.foot-meta { font-size: 11px; color: var(--white4); font-family: var(--head); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ══════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════ */
+.divider { height: 1px; background: var(--black5); margin: 36px 0; }
+.section-gap { height: 40px; }
+
+@media(max-width: 640px) {
+  .matchup { grid-template-columns: 1fr; }
+  .f-side.right { text-align: left; border-top: 1px solid var(--black5); }
+  .f-stats.right-stats, .streak.right-streak, .power-wrap.right-power { justify-content: flex-start; align-items: flex-start; }
+  .pw-bar-row.right-bar { flex-direction: row; }
+  .pw-fill.right-fill { left: 0; right: auto; }
+  .vs-center { flex-direction: row; padding: 12px 20px; border: none; border-top: 1px solid var(--black5); border-bottom: 1px solid var(--black5); }
+  .scorecard { grid-template-columns: repeat(3,1fr); }
+  .pred-strip { grid-template-columns: 1fr; }
+  .pred-icon { display: none; }
+  .pred-conf { flex-direction: row; align-items: center; }
+  .conf-bar-v { display: none; }
+  .scale-row { grid-template-columns: 70px 1fr; }
+  .scale-bar, .scale-desc { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<div class="topbar">
+  <div class="tb-logo">UFC<span>.</span>TRACKER</div>
+  <nav class="tb-nav">
+    <a href="#fn272" class="active" onclick="switchTab('fn272',this)">FN272</a>
+    <a href="#ufc327" onclick="switchTab('ufc327',this)">UFC 327</a>
+    <a href="#scale" onclick="switchTab('scale',this)">Scale</a>
+    <a href="#calendar" onclick="switchTab('calendar',this)">Calendar</a>
+  </nav>
+  <div class="tb-right">
+    <div class="live-dot"></div>
+    <span class="live-text">Live Tonight</span>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-label">UFC Fight Tracker · Rolling Analysis</div>
+  <div class="hero-title">Fight Night <em>272</em><br>Moicano vs Duncan</div>
+  <div class="hero-meta">
+    <div class="hmeta"><b>Apr 4, 2026</b></div>
+    <div class="hpipe"></div>
+    <div class="hmeta">Meta APEX · <b>Las Vegas NV</b></div>
+    <div class="hpipe"></div>
+    <div class="hmeta"><b>Paramount+</b> · 8PM ET</div>
+    <div class="hpipe"></div>
+    <div class="hmeta"><b>26 fighters</b> · 13 bouts</div>
+  </div>
+</div>
+
+<!-- ─── EVENT TABS ─── -->
+<div class="event-tabs">
+  <div class="etab active" onclick="switchTab('fn272',this)">
+    Fight Night 272
+    <span class="edate">Apr 4 · Vegas · LIVE</span>
+  </div>
+  <div class="etab" onclick="switchTab('ufc327',this)">
+    UFC 327
+    <span class="edate">Apr 11 · Miami · LHW Title</span>
+  </div>
+  <div class="etab" onclick="switchTab('scale',this)">
+    Power Scale
+    <span class="edate">Rating Guide</span>
+  </div>
+  <div class="etab" onclick="switchTab('calendar',this)">
+    Calendar
+    <span class="edate">Upcoming Events</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: FN272
+══════════════════════════════════════════ -->
+<div class="main">
+<div id="panel-fn272" class="event-panel active">
+
+  <!-- Scorecard -->
+  <div class="section-label" style="margin-top:32px">
+    <span class="sl-tag main-tag">Scorecard</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">Prediction Tracker · Updated Live</span>
+  </div>
+  <div class="scorecard">
+    <div class="sc-cell">
+      <span class="sc-num" style="color:var(--white)">13</span>
+      <span class="sc-label">Total Picks</span>
+    </div>
+    <div class="sc-cell">
+      <span class="sc-num" style="color:var(--white)">—</span>
+      <span class="sc-label">Correct</span>
+    </div>
+    <div class="sc-cell">
+      <span class="sc-num" style="color:var(--red)">—</span>
+      <span class="sc-label">Wrong</span>
+    </div>
+    <div class="sc-cell">
+      <span class="sc-num" style="color:var(--blue)">—%</span>
+      <span class="sc-label">Accuracy</span>
+    </div>
+    <div class="sc-cell">
+      <span class="sc-num" style="color:var(--white4)">13</span>
+      <span class="sc-label">Pending</span>
+    </div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="section-label">
+    <span class="sl-tag main-tag">Main Card</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">6 Fights · 8PM ET · Paramount+</span>
+  </div>
+  <div class="fight-list">
+
+    <!-- ── FIGHT 1: MAIN EVENT ── -->
+    <div class="fight-row is-main">
+      <div class="fight-header">
+        <span class="fh-type main-type">⬛ Main Event · 5 Rounds</span>
+        <span class="fh-division">Lightweight · 155 lbs · Teammate vs Teammate</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇧🇷</span>
+          <div class="f-name">Renato Moicano</div>
+          <div class="f-nick">"Money" · American Top Team</div>
+          <div class="f-record">20-7-1</div>
+          <div class="f-rank">#10 Lightweight · Age 36</div>
+          <div class="f-stats">
+            <span class="fsp fsp-ko">2 KO</span>
+            <span class="fsp fsp-sub">10 SUB</span>
+            <span class="fsp fsp-dec">8 DEC</span>
+            <span class="fsp fsp-str">4.17 STR/MIN</span>
+          </div>
+          <div class="streak">
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-l" title="L Makhachev"></div>
+            <div class="s-dot s-l" title="L Dariush"></div>
+          </div>
+          <div class="power-wrap">
+            <div class="pw-label">Punch Power</div>
+            <div class="pw-bar-row">
+              <div class="pw-bar"><div class="pw-fill p-mid" style="width:55%"></div></div>
+              <span class="pw-num">5.5</span>
+            </div>
+          </div>
+          <div class="f-wins" style="margin-top:12px">
+            <div class="win-row"><span class="win-method wm-sub">SUB</span>Brad Riddell</div>
+            <div class="win-row"><span class="win-method wm-ko">TKO</span>Jalin Turner</div>
+            <div class="win-row"><span class="win-method wm-ko">TKO</span>Benoît Saint Denis</div>
+            <div class="win-row"><span class="win-method wm-sub">SUB</span>Cub Swanson</div>
+          </div>
+        </div>
+        <div class="vs-center">
+          <div class="vs-txt">VS</div>
+          <div class="vs-wt">155</div>
+          <div class="vs-rounds">5R</div>
+        </div>
+        <div class="f-side right">
+          <span class="f-country">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>
+          <div class="f-name">Chris Duncan</div>
+          <div class="f-nick">"The Problem" · ATT · Scotland</div>
+          <div class="f-record w-rec">15-2</div>
+          <div class="f-rank">Unranked · -192 Favorite · Age 32</div>
+          <div class="f-stats right-stats">
+            <span class="fsp fsp-ko">7 KO</span>
+            <span class="fsp fsp-sub">4 SUB</span>
+            <span class="fsp fsp-dec">4 DEC</span>
+            <span class="fsp fsp-str">5.02 STR/MIN</span>
+          </div>
+          <div class="streak right-streak">
+            <div class="s-dot s-l" title="L Torres"></div>
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-w" title="W"></div>
+            <div class="s-dot s-w" title="W · W4 Streak"></div>
+          </div>
+          <div class="power-wrap right-power">
+            <div class="pw-label">Punch Power</div>
+            <div class="pw-bar-row right-bar">
+              <div class="pw-bar"><div class="pw-fill p-high right-fill" style="width:72%"></div></div>
+              <span class="pw-num">7.2</span>
+            </div>
+          </div>
+          <div class="f-wins" style="margin-top:12px">
+            <div class="win-row right-win"><span class="win-method wm-sub">SUB</span>Terrance McKinney</div>
+            <div class="win-row right-win"><span class="win-method wm-dec">DEC</span>Mateusz Rebecki</div>
+            <div class="win-row right-win"><span class="win-method wm-sub">SUB</span>Bolaji Oki</div>
+            <div class="win-row right-win"><span class="win-method wm-sub">SUB</span>Jordan Vucenic</div>
+          </div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content">
+          <div class="pred-pick">Duncan wins · <span>Submission or TKO</span> · Rounds 1–3</div>
+          <div class="pred-body">Duncan holds a -192 betting edge and a 4-fight win streak with legitimate KO and submission credentials (guillotine, anaconda). Moicano at 36 is riding back-to-back losses against elite-level wrestlers. Duncan's power rating (7.2 vs 5.5) and higher output (5.02 vs 4.17 str/min) give him the edge in every phase. Moicano's BJJ is world-class but he needs top position to submit — if Duncan nullifies the wrestling, this ends by strikes. Moicano is always dangerous, but momentum, power, and age all lean Scotsman.</div>
+        </div>
+        <div class="pred-conf">
+          <div class="conf-pct">65<span>%</span></div>
+          <div class="conf-bar-v"><div class="conf-fill-v" style="height:65%"></div></div>
+        </div>
+      </div>
+      <div class="result-strip">
+        <span class="rs-label">Result</span>
+        <span class="rs-pending">Pending — Fights at 8PM ET Tonight</span>
+        <span class="rs-correct pending">—</span>
+      </div>
+    </div>
+
+    <!-- ── FIGHT 2: CO-MAIN ── -->
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type card-type">Co-Main Event · 3 Rounds</span>
+        <span class="fh-division">Women's Strawweight · 115 lbs · #3 vs #7</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇧🇷</span>
+          <div class="f-name">Virna Jandiroba</div>
+          <div class="f-nick">"Carcara" · #3 SW · Age 37</div>
+          <div class="f-record">22-4</div>
+          <div class="f-stats">
+            <span class="fsp fsp-ko">1 KO</span>
+            <span class="fsp fsp-sub">14 SUB</span>
+            <span class="fsp fsp-dec">7 DEC</span>
+          </div>
+          <div class="streak">
+            <div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-l"></div>
+          </div>
+          <div class="power-wrap">
+            <div class="pw-label">Power</div>
+            <div class="pw-bar-row">
+              <div class="pw-bar"><div class="pw-fill p-low" style="width:38%"></div></div>
+              <span class="pw-num">3.8</span>
+            </div>
+          </div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">115</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇧🇷</span>
+          <div class="f-name">Tabatha Ricci</div>
+          <div class="f-nick">#7 SW · -120 Fav · Age 28</div>
+          <div class="f-record w-rec">12-3</div>
+          <div class="f-stats right-stats">
+            <span class="fsp fsp-ko">2 KO</span>
+            <span class="fsp fsp-sub">3 SUB</span>
+            <span class="fsp fsp-dec">7 DEC</span>
+          </div>
+          <div class="streak right-streak">
+            <div class="s-dot s-l"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div>
+          </div>
+          <div class="power-wrap right-power">
+            <div class="pw-label">Power</div>
+            <div class="pw-bar-row right-bar">
+              <div class="pw-bar"><div class="pw-fill p-low right-fill" style="width:45%"></div></div>
+              <span class="pw-num">4.5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content">
+          <div class="pred-pick">Ricci wins · <span>Decision</span></div>
+          <div class="pred-body">Ricci is fresher at 28 vs Jandiroba's 37, carries a 2-fight win streak and the betting edge. Higher output (3.40 vs 2.33 str/min). Jandiroba's 14 submission wins make her permanently dangerous but she came off a grueling loss to Dern. Youth and activity wins here.</div>
+        </div>
+        <div class="pred-conf">
+          <div class="conf-pct">55<span>%</span></div>
+          <div class="conf-bar-v"><div class="conf-fill-v" style="height:55%"></div></div>
+        </div>
+      </div>
+      <div class="result-strip">
+        <span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span>
+      </div>
+    </div>
+
+    <!-- ── FIGHT 3 ── -->
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type card-type">Main Card 3 · 3 Rounds</span>
+        <span class="fh-division">Light Heavyweight · 205 lbs · -1800 Favorite</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇷🇺</span>
+          <div class="f-name">A-R. Yakhyaev</div>
+          <div class="f-nick">"Iron" · ATT · 9-0 Undefeated</div>
+          <div class="f-record w-rec">9-0</div>
+          <div class="f-stats"><span class="fsp fsp-ko">6 KO</span><span class="fsp fsp-sub">2 SUB</span><span class="fsp fsp-dec">1 DEC</span></div>
+          <div class="streak"><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap">
+            <div class="pw-label">Power</div>
+            <div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-max" style="width:82%"></div></div><span class="pw-num">8.2</span></div>
+          </div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">205</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇧🇷</span>
+          <div class="f-name">B. Ribeiro</div>
+          <div class="f-nick">+1000 Underdog · 17-9 Veteran</div>
+          <div class="f-record" style="color:var(--white4)">17-9</div>
+          <div class="f-stats right-stats"><span class="fsp fsp-ko">4 KO</span><span class="fsp fsp-sub">9 SUB</span><span class="fsp fsp-dec">4 DEC</span></div>
+          <div class="streak right-streak"><div class="s-dot s-l"></div><div class="s-dot s-l"></div><div class="s-dot s-l"></div></div>
+          <div class="power-wrap right-power">
+            <div class="pw-label">Power</div>
+            <div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-low right-fill" style="width:40%"></div></div><span class="pw-num">4.0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content">
+          <div class="pred-pick">Yakhyaev wins · <span>TKO Round 1–2</span></div>
+          <div class="pred-body">-1800 says it all. Undefeated prospect with 6 KOs vs a veteran on a 3-fight loss skid. Caucasus wrestling plus Muay Thai plus ATT sparring = early finish.</div>
+        </div>
+        <div class="pred-conf"><div class="conf-pct">88<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:88%"></div></div></div>
+      </div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <!-- ── FIGHTS 4-6 condensed ── -->
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type card-type">Main Card 4 · Bantamweight 135</span>
+        <span class="fh-division">Two Undefeated Prospects</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇧🇷</span><div class="f-name">Rafael Estevam</div>
+          <div class="f-record w-rec">14-0</div>
+          <div class="f-stats"><span class="fsp fsp-ko">5 KO</span><span class="fsp fsp-sub">5 SUB</span></div>
+          <div class="streak"><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-high" style="width:68%"></div></div><span class="pw-num">6.8</span></div></div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">135</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇺🇸</span><div class="f-name">Ethyn Ewing</div>
+          <div class="f-record">9-2</div>
+          <div class="f-stats right-stats"><span class="fsp fsp-ko">4 KO</span><span class="fsp fsp-sub">2 SUB</span></div>
+          <div class="streak right-streak"><div class="s-dot s-l"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-mid right-fill" style="width:58%"></div></div><span class="pw-num">5.8</span></div></div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content"><div class="pred-pick">Estevam · <span>Dec or Sub · 60%</span></div><div class="pred-body">Undefeated with a complete grappling-first game. Ewing just quit his construction job to go full-time — motivated but faces massive step up in competition level.</div></div>
+        <div class="pred-conf"><div class="conf-pct">60<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:60%"></div></div></div>
+      </div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type card-type">Main Card 5 · Featherweight 145</span>
+        <span class="fh-division">McMillen UFC Debut · -1600 Fav</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇺🇸</span><div class="f-name">Tommy McMillen</div>
+          <div class="f-record w-rec">16-3</div>
+          <div class="f-stats"><span class="fsp fsp-ko">9 KO</span><span class="fsp fsp-sub">4 SUB</span></div>
+          <div class="streak"><div class="s-dot s-l"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-high" style="width:65%"></div></div><span class="pw-num">6.5</span></div></div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">145</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇮🇹</span><div class="f-name">Manolo Zecchini</div>
+          <div class="f-nick">Venice Italy · UFC Debut · W3</div>
+          <div class="f-record">11-4</div>
+          <div class="f-stats right-stats"><span class="fsp fsp-ko">4 KO</span><span class="fsp fsp-sub">5 SUB</span></div>
+          <div class="streak right-streak"><div class="s-dot s-l"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-mid right-fill" style="width:55%"></div></div><span class="pw-num">5.5</span></div></div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content"><div class="pred-pick">McMillen · <span>KO · 80%</span></div><div class="pred-body">Nine career KOs vs a UFC debut opponent. McMillen's aggression and finishing instincts are overwhelming at this level.</div></div>
+        <div class="pred-conf"><div class="conf-pct">80<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:80%"></div></div></div>
+      </div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type card-type">Main Card 6 · Featherweight 145</span>
+        <span class="fh-division">Delano UFC Debut · LFA Champion</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇧🇷</span><div class="f-name">José M. Delano</div>
+          <div class="f-nick">LFA Champion · W5 · UFC Debut</div>
+          <div class="f-record w-rec">16-3</div>
+          <div class="f-stats"><span class="fsp fsp-ko">6 KO</span><span class="fsp fsp-sub">6 SUB</span></div>
+          <div class="streak"><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-high" style="width:70%"></div></div><span class="pw-num">7.0</span></div></div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">145</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇵🇱</span><div class="f-name">Robert Ruchała</div>
+          <div class="f-nick">KSW Interim Champion · Poland</div>
+          <div class="f-record">11-2</div>
+          <div class="f-stats right-stats"><span class="fsp fsp-ko">5 KO</span><span class="fsp fsp-sub">4 SUB</span></div>
+          <div class="streak right-streak"><div class="s-dot s-l"></div><div class="s-dot s-w"></div></div>
+          <div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-mid right-fill" style="width:58%"></div></div><span class="pw-num">5.8</span></div></div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content"><div class="pred-pick">Delano · <span>Decision · 60%</span></div><div class="pred-body">5-fight win streak, LFA gold, complete game entering his UFC debut. Ruchała showed defensive holes in his first UFC outing. Delano's pressure and cardio win this one.</div></div>
+        <div class="pred-conf"><div class="conf-pct">60<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:60%"></div></div></div>
+      </div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+  </div><!-- end fight-list main -->
+
+  <!-- PRELIMS -->
+  <div class="section-label">
+    <span class="sl-tag prelim-tag">Preliminary Card</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">7 Fights · 5PM ET · All 3 Rounds</span>
+  </div>
+
+  <div class="callout red-call">
+    <div class="call-title">Prelim Note</div>
+    <div class="call-body">Only <strong>3 of 16 prelim fighters</strong> are above .500 in the UFC. High motivation, multiple roster-bubble fighters, several UFC debuts. Lando Vannata returns from a <strong>3-year layoff</strong> due to medical issues.</div>
+  </div>
+
+  <table class="prelim-table">
+    <thead>
+      <tr>
+        <th>Bout</th>
+        <th>Fighter A</th>
+        <th>KO · SUB · Streak</th>
+        <th>Power</th>
+        <th>Style</th>
+        <th>Fighter B</th>
+        <th>KO · SUB · Streak</th>
+        <th>Power</th>
+        <th>Style</th>
+        <th>Pick</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">HW 265</span></td>
+        <td><span class="pt-name">🇧🇷 G. Pat</span><span class="pt-rec">6-0 · Undefeated</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">1 Sub</span> · <span style="color:var(--white);font-weight:700">W6</span></td>
+        <td><span class="pw-chip red-chip">8.8</span></td>
+        <td><div class="style-tag">Heavy Hands</div><div class="style-tag">KO Specialist</div></td>
+        <td><span class="pt-name">🇩🇰 Petersen</span><span class="pt-rec">10-4</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">3 Sub</span> · L1</td>
+        <td><span class="pw-chip white-chip">7.2</span></td>
+        <td><div class="style-tag">Southpaw</div><div class="style-tag">Striker</div></td>
+        <td class="pt-pick">Pat · KO R1-2</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">FL 125</span></td>
+        <td><span class="pt-name">🇧🇷 A. Costa</span><span class="pt-rec">14-5</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">6 Sub</span> · W1</td>
+        <td><span class="pw-chip blue-chip">4.5</span></td>
+        <td><div class="style-tag">BJJ</div><div class="style-tag">Submission</div></td>
+        <td><span class="pt-name">🏴󠁧󠁢󠁳󠁣󠁴󠁿 S. Nicoll</span><span class="pt-rec">8-2 · UFC Debut</span></td>
+        <td><span class="ko-num">3 KO</span> · <span class="sub-num">4 Sub</span> · W2</td>
+        <td><span class="pw-chip blue-chip">4.0</span></td>
+        <td><div class="style-tag">Grappler</div></td>
+        <td class="pt-pick">Costa · Dec</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">LW 155</span></td>
+        <td><span class="pt-name">🇺🇸 Vannata</span><span class="pt-rec">12-7-2 · 3-yr Return</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">5 Sub</span> · 0 streak</td>
+        <td><span class="pw-chip white-chip">6.0</span></td>
+        <td><div class="style-tag">Unorthodox</div><div class="style-tag">Div.1 Wrestling</div></td>
+        <td><span class="pt-name">🇺🇸 Flowers</span><span class="pt-rec">12-8-1 · L3 UFC</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">4 Sub</span> · L3</td>
+        <td><span class="pw-chip white-chip">6.8</span></td>
+        <td><div class="style-tag">Explosive KO</div><div class="style-tag">Wrestler</div></td>
+        <td class="pt-pick">Vannata · Dec</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">W-BW 135</span></td>
+        <td><span class="pt-name">🇺🇸 H. Cowan</span><span class="pt-rec">7-4</span></td>
+        <td><span class="ko-num">2 KO</span> · <span class="sub-num">3 Sub</span> · L1</td>
+        <td><span class="pw-chip blue-chip">4.2</span></td>
+        <td><div class="style-tag">Kickboxer</div><div class="style-tag">Wrestler</div></td>
+        <td><span class="pt-name">🇧🇷 A. Pereira</span><span class="pt-rec">5-1 · ATT</span></td>
+        <td><span class="ko-num">2 KO</span> · <span class="sub-num">2 Sub</span> · W1</td>
+        <td><span class="pw-chip blue-chip">4.5</span></td>
+        <td><div class="style-tag">Striker</div><div class="style-tag">BJJ</div></td>
+        <td class="pt-pick">Pereira · Dec</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">MW 185</span></td>
+        <td><span class="pt-name">🇷🇺 Bekoev</span><span class="pt-rec">9-2 · LFA Champ</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">2 Sub</span> · W2</td>
+        <td><span class="pw-chip red-chip">7.8</span></td>
+        <td><div class="style-tag">Power Striker</div><div class="style-tag">Caucasus Wrest.</div></td>
+        <td><span class="pt-name">🇺🇸 T. Gore</span><span class="pt-rec">5-4 · Bubble</span></td>
+        <td><span class="ko-num">3 KO</span> · <span class="sub-num">1 Sub</span> · L2</td>
+        <td><span class="pw-chip white-chip">5.5</span></td>
+        <td><div class="style-tag">Striker</div></td>
+        <td class="pt-pick">Bekoev · TKO</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">W-FL 125</span></td>
+        <td><span class="pt-name">🇧🇷 Barbosa</span><span class="pt-rec">8-4</span></td>
+        <td><span class="ko-num">1 KO</span> · <span class="sub-num">5 Sub</span> · W1</td>
+        <td><span class="pw-chip blue-chip">3.2</span></td>
+        <td><div class="style-tag">BJJ</div><div class="style-tag">Sub Grappler</div></td>
+        <td><span class="pt-name">🇮🇹 M. Gatto</span><span class="pt-rec">9-2-2 · W2</span></td>
+        <td><span class="ko-num">3 KO</span> · <span class="sub-num">4 Sub</span> · W2</td>
+        <td><span class="pw-chip blue-chip">4.0</span></td>
+        <td><div class="style-tag">Striker</div><div class="style-tag">Sub</div></td>
+        <td class="pt-pick">Gatto · Dec</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+      <tr>
+        <td><span style="color:var(--white4);font-family:var(--head);font-size:11px;letter-spacing:2px">FW 145</span></td>
+        <td><span class="pt-name">🇺🇸 Kamaka III</span><span class="pt-rec">11-1 · W5 Streak</span></td>
+        <td><span class="ko-num">4 KO</span> · <span class="sub-num">3 Sub</span> · W5</td>
+        <td><span class="pw-chip white-chip">6.5</span></td>
+        <td><div class="style-tag">Aggressive</div><div class="style-tag">Wrestling</div></td>
+        <td><span class="pt-name">🇺🇸 D. Hope</span><span class="pt-rec">11-1 · UFC Debut · W3</span></td>
+        <td><span class="ko-num">5 KO</span> · <span class="sub-num">4 Sub</span> · W3</td>
+        <td><span class="pw-chip white-chip">6.2</span></td>
+        <td><div class="style-tag">Finisher</div><div class="style-tag">Sub</div></td>
+        <td class="pt-pick">Kamaka · Dec</td>
+        <td style="color:var(--white4);font-size:11px">Pending</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div><!-- end panel-fn272 -->
+
+<!-- ══════════════════════════════════════════
+     PANEL: UFC 327
+══════════════════════════════════════════ -->
+<div id="panel-ufc327" class="event-panel">
+
+  <div class="hero" style="margin: 32px -24px 0; padding:36px 24px 30px; border-bottom:1px solid var(--black5)">
+    <div class="hero-label">UFC 327 · April 11, 2026 · Kaseya Center Miami</div>
+    <div class="hero-title">Procházka <em>vs</em> Ulberg</div>
+    <div class="hero-meta">
+      <div class="hmeta"><b>Vacant LHW Title</b></div>
+      <div class="hpipe"></div>
+      <div class="hmeta">Paramount+ · <b>PPV</b></div>
+      <div class="hpipe"></div>
+      <div class="hmeta">Pereira <b>vacated</b> to fight HW</div>
+    </div>
+  </div>
+
+  <div style="height:32px"></div>
+
+  <div class="section-label">
+    <span class="sl-tag title-tag">TITLE FIGHT</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">UFC Light Heavyweight Championship · Vacant</span>
+  </div>
+
+  <div class="fight-list">
+    <div class="fight-row is-title">
+      <div class="fight-header">
+        <span class="fh-type title-type">🏆 Main Event · 5 Rounds · Vacant UFC LHW Championship</span>
+        <span class="fh-division">205 lbs · April 11 · Miami FL</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇨🇿</span>
+          <div class="f-name">Jiří Procházka</div>
+          <div class="f-nick">"BJP" · Czech Republic · Former Champion</div>
+          <div class="f-record">32-5-1</div>
+          <div class="f-rank">#2 LHW · Age 33</div>
+          <div class="f-stats">
+            <span class="fsp fsp-ko">28 KO</span>
+            <span class="fsp fsp-sub">3 SUB</span>
+            <span class="fsp fsp-str">87% KO RATE</span>
+          </div>
+          <div class="f-stats" style="margin-top:4px">
+            <span class="fsp fsp-str">7.02 STR/MIN</span>
+            <span class="fsp fsp-str">3 TITLE FIGHTS</span>
+          </div>
+          <div class="streak">
+            <div class="s-dot s-l" title="L Pereira1"></div>
+            <div class="s-dot s-w" title="W Rakic"></div>
+            <div class="s-dot s-l" title="L Pereira2"></div>
+            <div class="s-dot s-w" title="W Hill"></div>
+            <div class="s-dot s-w" title="W Rountree"></div>
+          </div>
+          <div class="power-wrap">
+            <div class="pw-label">Punch Power</div>
+            <div class="pw-bar-row">
+              <div class="pw-bar" style="width:110px"><div class="pw-fill p-max" style="width:90%"></div></div>
+              <span class="pw-num" style="font-size:16px">9.0</span>
+            </div>
+          </div>
+          <div class="f-wins" style="margin-top:12px">
+            <div class="win-row"><span class="win-method wm-sub">SUB R5</span>Glover Teixeira — Title Win</div>
+            <div class="win-row"><span class="win-method wm-ko">KO R2</span>Dominick Reyes</div>
+            <div class="win-row"><span class="win-method wm-ko">TKO R3</span>Jamahal Hill</div>
+            <div class="win-row"><span class="win-method wm-ko">KO R3</span>Khalil Rountree Jr.</div>
+            <div class="win-row"><span class="win-method wm-ko">KO R2</span>Volkan Oezdemir</div>
+            <div class="win-row"><span class="win-method wm-ko">TKO R2</span>Aleksandar Rakić</div>
+          </div>
+        </div>
+        <div class="vs-center">
+          <div class="vs-txt">VS</div>
+          <div class="vs-wt">205</div>
+          <div class="vs-rounds">5R</div>
+          <div style="font-family:var(--head);font-size:9px;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px">Title</div>
+        </div>
+        <div class="f-side right">
+          <span class="f-country">🇳🇿</span>
+          <div class="f-name">Carlos Ulberg</div>
+          <div class="f-nick">"Black Jag" · City Kickboxing · Auckland</div>
+          <div class="f-record w-rec">13-1</div>
+          <div class="f-rank">#3 LHW · Age 35 · W9 Streak</div>
+          <div class="f-stats right-stats">
+            <span class="fsp fsp-ko">8 KO</span>
+            <span class="fsp fsp-sub">1 SUB</span>
+            <span class="fsp fsp-str">62% KO RATE</span>
+          </div>
+          <div class="f-stats right-stats" style="margin-top:4px">
+            <span class="fsp fsp-str">4.80 STR/MIN</span>
+            <span class="fsp fsp-str">0 TITLE FIGHTS</span>
+          </div>
+          <div class="streak right-streak">
+            <div class="s-dot s-l" title="L Nzechukwu debut"></div>
+            <div class="s-dot s-w"></div><div class="s-dot s-w"></div>
+            <div class="s-dot s-w"></div><div class="s-dot s-w"></div>
+          </div>
+          <div class="power-wrap right-power">
+            <div class="pw-label">Punch Power</div>
+            <div class="pw-bar-row right-bar">
+              <div class="pw-bar" style="width:110px"><div class="pw-fill p-max right-fill" style="width:80%"></div></div>
+              <span class="pw-num" style="font-size:16px">8.0</span>
+            </div>
+          </div>
+          <div class="f-wins" style="margin-top:12px">
+            <div class="win-row right-win"><span class="win-method wm-ko">KO R1</span>Dominick Reyes (4:27)</div>
+            <div class="win-row right-win"><span class="win-method wm-dec">DEC</span>Jan Błachowicz</div>
+            <div class="win-row right-win"><span class="win-method wm-ko">KO 0:12</span>Alonzo Menifield</div>
+            <div class="win-row right-win"><span class="win-method wm-sub">SUB R3</span>Da Un Jung</div>
+            <div class="win-row right-win"><span class="win-method wm-dec">DEC</span>Volkan Oezdemir</div>
+          </div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content">
+          <div class="pred-pick">Procházka wins · <span>TKO Rounds 3–4</span></div>
+          <div class="pred-body">The central question: can Ulberg's technical patience outlast Procházka's relentless chaos? Procházka brings an elite 7.02 str/min output, 87% career KO rate, 28 knockouts, and three title fight battle-tests. Ulberg's left hook is a legitimate round 1 equalizer — his 9-fight streak shows elite momentum and his 8.0 power is genuine. But Ulberg has never been in a 5-round fight, never faced this volume, and has never been tested by championship-level adversity. Procházka's engine doesn't slow in round 4. As the fight grinds past round 2, his volume advantage (7.02 vs 4.80 str/min) compounds and Ulberg's patience-based approach has nowhere to hide. The 62% vs 87% KO rate gap matters most when both men are hurt and Procházka keeps pressing.</div>
+        </div>
+        <div class="pred-conf">
+          <div class="conf-pct">62<span>%</span></div>
+          <div class="conf-bar-v"><div class="conf-fill-v" style="height:62%"></div></div>
+        </div>
+      </div>
+      <div class="result-strip">
+        <span class="rs-label">Result</span>
+        <span class="rs-pending">Pending — April 11, 2026 · Miami FL</span>
+        <span class="rs-correct pending">—</span>
+      </div>
+    </div>
+
+    <!-- UFC 327 rest -->
+    <div class="fight-row">
+      <div class="fight-header">
+        <span class="fh-type title-type">Co-Main · Flyweight Championship · 5 Rounds</span>
+        <span class="fh-division">125 lbs · Undefeated vs Undefeated</span>
+      </div>
+      <div class="matchup">
+        <div class="f-side left">
+          <span class="f-country">🇺🇸</span><div class="f-name">Joshua Van</div>
+          <div class="f-nick">Flyweight Champion · W9 Undefeated</div>
+          <div class="f-record w-rec">9-0</div>
+          <div class="f-stats"><span class="fsp fsp-ko">4 KO</span><span class="fsp fsp-sub">3 SUB</span></div>
+          <div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-high" style="width:70%"></div></div><span class="pw-num">7.0</span></div></div>
+        </div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">125</div><div class="vs-rounds">5R·Title</div></div>
+        <div class="f-side right">
+          <span class="f-country">🇯🇵</span><div class="f-name">Tatsuro Taira</div>
+          <div class="f-nick">#1 FLW · 17-0 Undefeated · Sub Machine</div>
+          <div class="f-record w-rec">17-0</div>
+          <div class="f-stats right-stats"><span class="fsp fsp-ko">3 KO</span><span class="fsp fsp-sub">10 SUB</span></div>
+          <div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-high right-fill" style="width:65%"></div></div><span class="pw-num">6.5</span></div></div>
+        </div>
+      </div>
+      <div class="pred-strip">
+        <div class="pred-icon">Prediction</div>
+        <div class="pred-content"><div class="pred-pick">Taira wins · <span>Submission · 58%</span></div><div class="pred-body">Taira just submitted Moreno to earn this shot. 10 career submission wins vs a champion untested at this grappling level. Taira's ground game should be the difference over 5 rounds.</div></div>
+        <div class="pred-conf"><div class="conf-pct">58<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:58%"></div></div></div>
+      </div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <div class="fight-row">
+      <div class="fight-header"><span class="fh-type card-type">Main Card 3 · LHW 205</span><span class="fh-division">Bellator Alumni · High KO Risk Both Ways</span></div>
+      <div class="matchup">
+        <div class="f-side left"><span class="f-country">🇧🇷</span><div class="f-name">Patricio Pitbull</div><div class="f-nick">35-6 · Bellator GOAT · W2</div><div class="f-record w-rec">35-6</div><div class="f-stats"><span class="fsp fsp-ko">21 KO</span><span class="fsp fsp-sub">3 SUB</span></div><div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-max" style="width:85%"></div></div><span class="pw-num">8.5</span></div></div></div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">145</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right"><span class="f-country">🇺🇸</span><div class="f-name">Aaron Pico</div><div class="f-nick">14-5 · KO Artist · Bellator Vet</div><div class="f-record">14-5</div><div class="f-stats right-stats"><span class="fsp fsp-ko">9 KO</span><span class="fsp fsp-sub">2 SUB</span></div><div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-max right-fill" style="width:80%"></div></div><span class="pw-num">8.0</span></div></div></div>
+      </div>
+      <div class="pred-strip"><div class="pred-icon">Prediction</div><div class="pred-content"><div class="pred-pick">Pitbull · <span>KO</span></div><div class="pred-body">21 career KOs vs 9 — Pitbull's experience and timing at featherweight gives him the edge. Pico has one-punch power that's a legitimate threat every second — wildcard fight.</div></div><div class="pred-conf"><div class="conf-pct">60<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:60%"></div></div></div></div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <div class="fight-row">
+      <div class="fight-header"><span class="fh-type card-type">Main Card 4 · LHW 205 · BANGER ALERT</span><span class="fh-division">9.2 vs 8.8 Power — Both Pure KO Artists</span></div>
+      <div class="matchup">
+        <div class="f-side left"><span class="f-country">🇷🇺</span><div class="f-name">A. Murzakanov</div><div class="f-nick">14-2 · Power Puncher · W3</div><div class="f-record w-rec">14-2</div><div class="f-stats"><span class="fsp fsp-ko">9 KO</span><span class="fsp fsp-sub">1 SUB</span></div><div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar" style="width:110px"><div class="pw-fill p-max" style="width:88%"></div></div><span class="pw-num" style="font-size:16px">8.8</span></div></div></div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">205</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right"><span class="f-country">🇧🇷</span><div class="f-name">Paulo Costa</div><div class="f-nick">"Borrachinha" · 14-3 · W2 · ZERO SUBS</div><div class="f-record w-rec">14-3</div><div class="f-stats right-stats"><span class="fsp fsp-ko">10 KO</span><span class="fsp fsp-dec">3 DEC</span></div><div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar" style="width:110px"><div class="pw-fill p-max right-fill" style="width:92%"></div></div><span class="pw-num" style="font-size:16px">9.2</span></div></div></div>
+      </div>
+      <div class="callout red-call" style="margin:0;border-left:none;border-top:1px solid var(--red)">
+        <div class="call-title">🔥 Hidden Banger — FOTN Candidate</div>
+        <div class="call-body">Paulo Costa has <strong>ZERO submission wins</strong> in 17 career fights. He has never once submitted anyone. Every win is a KO or decision. When Costa meets Murzakanov (8.8 power), this is pure power vs power. <strong>Expected: early KO finish</strong>. The hardest-hitting fight on the card.</div>
+      </div>
+      <div class="pred-strip"><div class="pred-icon">Prediction</div><div class="pred-content"><div class="pred-pick">Costa · <span>KO Rounds 1–2</span></div><div class="pred-body">9.2 power rating vs 8.8 — both men are pure KO artists with zero submission wins between them combined. Costa's body-head combination finishes and his relentless forward pressure give him the slight edge here.</div></div><div class="pred-conf"><div class="conf-pct">58<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:58%"></div></div></div></div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+
+    <div class="fight-row">
+      <div class="fight-header"><span class="fh-type card-type">Main Card 5 · LHW 205</span><span class="fh-division">Former Title Challenger vs KO Artist</span></div>
+      <div class="matchup">
+        <div class="f-side left"><span class="f-country">🇺🇸</span><div class="f-name">Dom. Reyes</div><div class="f-nick">15-4 · Former Title Challenger</div><div class="f-record">15-4</div><div class="f-stats"><span class="fsp fsp-ko">9 KO</span><span class="fsp fsp-sub">2 SUB</span></div><div class="power-wrap"><div class="pw-label">Power</div><div class="pw-bar-row"><div class="pw-bar"><div class="pw-fill p-max" style="width:80%"></div></div><span class="pw-num">8.0</span></div></div></div>
+        <div class="vs-center"><div class="vs-txt">VS</div><div class="vs-wt">205</div><div class="vs-rounds">3R</div></div>
+        <div class="f-side right"><span class="f-country">🇧🇷</span><div class="f-name">Johnny Walker</div><div class="f-nick">20-7 · W2 · 16 Career KOs</div><div class="f-record">20-7</div><div class="f-stats right-stats"><span class="fsp fsp-ko">16 KO</span><span class="fsp fsp-sub">2 SUB</span></div><div class="power-wrap right-power"><div class="pw-label">Power</div><div class="pw-bar-row right-bar"><div class="pw-bar"><div class="pw-fill p-max right-fill" style="width:85%"></div></div><span class="pw-num">8.5</span></div></div></div>
+      </div>
+      <div class="pred-strip"><div class="pred-icon">Prediction</div><div class="pred-content"><div class="pred-pick">Reyes · <span>Decision</span></div><div class="pred-body">Both can end it at any moment — Walker's 16 KOs vs Reyes' 9. Walker brings a W2 streak and higher raw power (8.5), but Reyes' discipline and more consistent technical game should win a decision if he avoids the early KO danger.</div></div><div class="pred-conf"><div class="conf-pct">52<span>%</span></div><div class="conf-bar-v"><div class="conf-fill-v" style="height:52%"></div></div></div></div>
+      <div class="result-strip"><span class="rs-label">Result</span><span class="rs-pending">Pending</span><span class="rs-correct pending">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: POWER SCALE
+══════════════════════════════════════════ -->
+<div id="panel-scale" class="event-panel">
+  <div style="height:32px"></div>
+  <div class="section-label">
+    <span class="sl-tag main-tag">Power Rating</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">Knockout Power Scale · 1.0 to 10.0</span>
+  </div>
+
+  <div class="callout blue-call">
+    <div class="call-title">How Power Is Rated</div>
+    <div class="call-body">Power rating combines KO rate, average fight time, knockdown frequency, opponent quality, and anecdotal evidence of fighters visibly hurting opponents. A 10.0 does not exist — it represents theoretical one-touch KO capability at any range, any angle, at any point in a fight.</div>
+  </div>
+
+  <div class="scale-wrap">
+    <div class="scale-row">
+      <div class="scale-rating" style="color:var(--blue)">1.0–3.0</div>
+      <div class="scale-bar"><div class="scale-bar-fill" style="width:30%;height:100%;background:var(--blue)"></div></div>
+      <div class="scale-level">Low</div>
+      <div class="scale-desc">Technique and grappling primary. Submissions win fights. Strikes are setups, not finishers. Opponents are rarely hurt by punches alone.</div>
+      <div class="scale-eg">Pure BJJ artists · Wrestlers</div>
+    </div>
+    <div class="scale-row">
+      <div class="scale-rating" style="color:var(--white3)">3.1–5.0</div>
+      <div class="scale-bar"><div class="scale-bar-fill" style="width:50%;height:100%;background:var(--white4)"></div></div>
+      <div class="scale-level">Average</div>
+      <div class="scale-desc">Combinations accumulate. Can hurt opponents with clean shots but finishes require sustained pressure, not single strikes.</div>
+      <div class="scale-eg">Volume strikers · Jandiroba (3.8) · Ricci (4.5)</div>
+    </div>
+    <div class="scale-row">
+      <div class="scale-rating" style="color:var(--white)">5.1–7.0</div>
+      <div class="scale-bar"><div class="scale-bar-fill" style="width:70%;height:100%;background:var(--white2)"></div></div>
+      <div class="scale-level">Above Avg</div>
+      <div class="scale-desc">Legitimate KO threat. Clean shots change a fight instantly. Opponents must respect the power and adjust their game-plan accordingly.</div>
+      <div class="scale-eg">Moicano (5.5) · Ewing (5.8) · Delano (7.0)</div>
+    </div>
+    <div class="scale-row">
+      <div class="scale-rating" style="color:var(--white)">7.1–8.5</div>
+      <div class="scale-bar"><div class="scale-bar-fill" style="width:85%;height:100%;background:var(--white)"></div></div>
+      <div class="scale-level">High</div>
+      <div class="scale-desc">One-punch KO capability against most opponents. A single clean shot ends fights. Power dictates range and forces defensive tactics from opponents.</div>
+      <div class="scale-eg">Duncan (7.2) · Ulberg (8.0) · Petersen (7.2) · Walker (8.5)</div>
+    </div>
+    <div class="scale-row">
+      <div class="scale-rating" style="color:var(--red)">8.6–10</div>
+      <div class="scale-bar"><div class="scale-bar-fill" style="width:100%;height:100%;background:var(--red)"></div></div>
+      <div class="scale-level" style="color:var(--red)">Elite</div>
+      <div class="scale-desc">Lights-out with any clean strike. Power changes the entire dynamic of a fight from round 1. Opponents must fight at maximum caution at all times.</div>
+      <div class="scale-eg">Procházka (9.0) · Costa (9.2) · G. Pat (8.8) · Yakhyaev (8.2)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: CALENDAR
+══════════════════════════════════════════ -->
+<div id="panel-calendar" class="event-panel">
+  <div style="height:32px"></div>
+  <div class="section-label">
+    <span class="sl-tag prelim-tag">2026 Calendar</span>
+    <div class="sl-line"></div>
+    <span class="sl-text">Upcoming UFC Events</span>
+  </div>
+
+  <div class="upcoming-grid">
+    <div class="upcoming-card" style="border-top-color:var(--red)">
+      <div class="uc-date">Tonight · Apr 4</div>
+      <div class="uc-name">Moicano vs Duncan</div>
+      <div class="uc-meta">Meta APEX · Las Vegas NV<br>Paramount+ · 8PM ET</div>
+      <span class="uc-badge reg-badge">Fight Night 272</span>
+    </div>
+    <div class="upcoming-card">
+      <div class="uc-date">Apr 11, 2026</div>
+      <div class="uc-name">Procházka vs Ulberg</div>
+      <div class="uc-meta">Kaseya Center · Miami FL<br>Paramount+ · PPV</div>
+      <span class="uc-badge title-badge">LHW Title · Vacant</span>
+    </div>
+    <div class="upcoming-card">
+      <div class="uc-date">Apr ~26, 2026</div>
+      <div class="uc-name">Burns vs Malott</div>
+      <div class="uc-meta">Location TBD<br>Fight Night</div>
+      <span class="uc-badge reg-badge">Fight Night 273</span>
+    </div>
+    <div class="upcoming-card">
+      <div class="uc-date">May 2026</div>
+      <div class="uc-name">Sterling vs Zalal</div>
+      <div class="uc-meta">Location TBD<br>Fight Night</div>
+      <span class="uc-badge reg-badge">Fight Night 274</span>
+    </div>
+    <div class="upcoming-card">
+      <div class="uc-date">Jun 14, 2026</div>
+      <div class="uc-name">Topuria vs Gaethje</div>
+      <div class="uc-meta">White House South Lawn<br>CBS · Historic Event</div>
+      <span class="uc-badge title-badge">LW Title · 250th Anniv.</span>
+    </div>
+    <div class="upcoming-card">
+      <div class="uc-date">Jul 2026</div>
+      <div class="uc-name">Chimaev vs Strickland</div>
+      <div class="uc-meta">Location TBD<br>UFC 328</div>
+      <span class="uc-badge title-badge">Welterweight</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- .main -->
+
+<!-- ─── FOOTER ─── -->
+<footer class="site-footer">
+  <div class="foot-logo">UFC<span>.</span>TRACKER</div>
+  <div class="foot-meta">Data · ufc.com · espn.com · sherdog · tapology · April 4, 2026</div>
+</footer>
+
+<script>
+function switchTab(id, el) {
+  document.querySelectorAll('.event-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.etab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tb-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('panel-' + id)?.classList.add('active');
+  if (el) el.classList.add('active');
+}
+</script>
+</body>
+</html>
